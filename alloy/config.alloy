@@ -28,3 +28,24 @@ loki.write "local" {
     url = "http://loki:3100/loki/api/v1/push"
   }
 }
+
+// ===== METRICS (naya) =====
+
+// Har 15 sec mein in 4 ke /metrics padho
+prometheus.scrape "stack" {
+  targets = [
+    {"__address__" = "loki:3100",       "service" = "loki"},
+    {"__address__" = "grafana:3000",    "service" = "grafana"},
+    {"__address__" = "mimir:9009",      "service" = "mimir"},
+    {"__address__" = "localhost:12345", "service" = "alloy"},
+  ]
+  scrape_interval = "15s"
+  forward_to      = [prometheus.remote_write.mimir.receiver]
+}
+
+// Mimir ko bhejo
+prometheus.remote_write "mimir" {
+  endpoint {
+    url = "http://mimir:9009/api/v1/push"
+  }
+}
