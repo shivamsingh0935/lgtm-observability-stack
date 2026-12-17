@@ -21,6 +21,17 @@ services:
       - mimir-data:/tmp/mimir
     restart: unless-stopped
 
+  tempo:
+    image: grafana/tempo:latest
+    container_name: tempo
+    command: -config.file=/etc/tempo/tempo-config.yaml
+    ports:
+      - "3200:3200"
+    volumes:
+      - ./tempo/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
+      - tempo-data:/var/tempo
+    restart: unless-stopped
+
   grafana:
     image: grafana/grafana:latest
     container_name: grafana
@@ -35,6 +46,7 @@ services:
     depends_on:
       - loki
       - mimir
+      - tempo
     restart: unless-stopped
 
   alloy:
@@ -53,6 +65,7 @@ services:
     depends_on:
       - loki
       - mimir
+      - tempo
     restart: unless-stopped
 
   order-api:
@@ -60,6 +73,8 @@ services:
     container_name: order-api
     ports:
       - "8000:8000"
+    depends_on:
+      - alloy
     restart: unless-stopped
 
   traffic:
@@ -73,4 +88,5 @@ services:
 volumes:
   loki-data:
   mimir-data:
+  tempo-data:
   grafana-data:

@@ -15,3 +15,10 @@ datasources:
     url: http://mimir:9009/prometheus
     isDefault: true
     editable: false
+
+  - name: Tempo
+    type: tempo
+    uid: tempo
+    access: proxy
+    url: http://tempo:3200
+    editable: false

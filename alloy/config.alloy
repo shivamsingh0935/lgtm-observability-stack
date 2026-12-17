@@ -46,3 +46,35 @@ prometheus.remote_write "mimir" {
     url = "http://mimir:9009/api/v1/push"
   }
 }
+
+// ===== TRACES (naya) =====
+
+// App se traces lo (OTLP darwaza)
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    traces = [otelcol.processor.batch.default.input]
+  }
+}
+
+// Traces ko gathri (batch) mein baandho
+otelcol.processor.batch "default" {
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+// Tempo ko bhejo
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls {
+      insecure = true
+    }
+  }
+}
