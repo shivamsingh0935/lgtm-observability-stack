@@ -55,6 +55,21 @@ services:
       - mimir
     restart: unless-stopped
 
+  order-api:
+    build: ./app
+    container_name: order-api
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  traffic:
+    image: curlimages/curl:latest
+    container_name: traffic
+    entrypoint: ["sh", "-c", "while true; do curl -s -o /dev/null -X POST http://order-api:8000/order; sleep 0.5; done"]
+    depends_on:
+      - order-api
+    restart: unless-stopped
+
 volumes:
   loki-data:
   mimir-data:
