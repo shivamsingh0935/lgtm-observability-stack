@@ -1,0 +1,30 @@
+// Docker se containers ki list lo
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+// Container ke naam ka label banao (jaise container="loki")
+discovery.relabel "containers" {
+  targets = []
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+// Har container ke logs padho
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.docker.containers.targets
+  relabel_rules = discovery.relabel.containers.rules
+  labels        = { "source" = "docker" }
+  forward_to    = [loki.write.local.receiver]
+}
+
+// Loki ko bhejo
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
